@@ -74,8 +74,6 @@
   #unblo .game-button:hover { border-color: var(--green); }
   #unblo .game-stage { position: relative; max-width: 720px; margin: 0 auto; border: 1px solid var(--line); background: #050c0a; }
   #unblo .game-canvas { display: block; width: 100%; aspect-ratio: 16 / 10; touch-action: none; }
-  #unblo .game-frame { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; background: #050c0a; }
-  #unblo .game-frame[hidden] { display: none; }
   #unblo .game-status { min-height: 22px; margin: 9px 0 0 !important; color: var(--cyan) !important; font: 11px var(--mono); text-align: center; }
   #unblo .game-help { margin-top: 10px !important; text-align: center; }
   #unblo .game-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px; }
@@ -131,7 +129,6 @@
           <div class="game-stage">
             <canvas class="game-canvas" width="640" height="400" aria-label="Game playing area"></canvas>
             <div class="game-tiles" hidden></div>
-            <iframe class="game-frame" title="Embedded game" allow="autoplay; fullscreen; gamepad" allowfullscreen hidden></iframe>
           </div>
           <p class="game-status" role="status" aria-live="polite"></p>
           <p class="game-help"></p>
@@ -180,7 +177,7 @@
           <article class="card" data-category="arcade" data-name="geometry dash rhythm platformer">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🔷</span><span class="tag">Arcade</span></div>
             <h3>Geometry Dash</h3><p>Jump, fly, and time every move to the beat.</p>
-            <a class="play" href="https://www.crazygames.com/game/geometry-dash" data-embed-game>PLAY GAME <span aria-hidden="true">→</span></a>
+            <a class="play" href="https://www.crazygames.com/game/geometry-dash" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
           </article>
           <article class="card" data-category="racing" data-name="taxi dash driving racing">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🚕</span><span class="tag">Racing</span></div>
@@ -318,7 +315,6 @@
   const canvas = root.querySelector(".game-canvas");
   const ctx = canvas.getContext("2d");
   const tiles = root.querySelector(".game-tiles");
-  const gameFrame = root.querySelector(".game-frame");
   const status = root.querySelector(".game-status");
   const title = root.querySelector(".player-title");
   const description = root.querySelector(".player-description");
@@ -356,8 +352,6 @@
   function begin(id) {
     stopGame();
     canvas.onclick = null;
-    gameFrame.hidden = true;
-    gameFrame.src = "about:blank";
     tiles.style.gridTemplateColumns = "";
     game = id;
     [title.textContent, description.textContent, help.textContent] = descriptions[id];
@@ -383,33 +377,14 @@
   root.querySelector(".close-player").addEventListener("click", () => {
     stopGame();
     player.hidden = true;
-    gameFrame.hidden = true;
-    gameFrame.src = "about:blank";
     tiles.replaceChildren();
     canvas.hidden = false;
     game = "";
   });
   root.querySelector(".restart").addEventListener("click", () => {
-    if (game === "embedded") gameFrame.src = gameFrame.src;
-    else if (game) begin(game);
+    if (game) begin(game);
   });
   root.querySelectorAll(".play").forEach((link) => link.addEventListener("click", (event) => {
-    if (link.hasAttribute("data-embed-game")) {
-      event.preventDefault();
-      stopGame();
-      game = "embedded";
-      title.textContent = link.closest(".card").querySelector("h3").textContent;
-      description.textContent = "Play Geometry Dash right here in the arcade.";
-      help.textContent = "Use the game's controls inside the player.";
-      player.hidden = false;
-      canvas.hidden = true;
-      tiles.hidden = true;
-      gameFrame.title = title.textContent;
-      gameFrame.src = link.href;
-      gameFrame.hidden = false;
-      player.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
     if (!link.dataset.game) return;
     event.preventDefault();
     begin(link.dataset.game);
