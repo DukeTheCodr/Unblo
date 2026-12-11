@@ -542,6 +542,8 @@
   }
   function startGeometryDash() {
     const ground = 330;
+    const cubeX = 110;
+    const cubeSize = 32;
     state = { y: ground - 32, vy: 0, grounded: true, obstacles: [], distance: 0, spawnIn: 1.15, lastTime: 0, gameOver: false };
     state.jump = () => {
       if (state.grounded && !state.gameOver) {
@@ -579,8 +581,6 @@
         ctx.fill();
       });
 
-      const cubeX = 110;
-      const cubeSize = 32;
       ctx.save();
       ctx.translate(cubeX + cubeSize / 2, state.y + cubeSize / 2);
       if (!state.grounded) ctx.rotate((ground - cubeSize - state.y) / 32);
