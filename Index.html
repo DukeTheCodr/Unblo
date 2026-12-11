@@ -176,8 +176,8 @@
           </article>
           <article class="card" data-category="arcade" data-name="geometry dash rhythm platformer">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🔷</span><span class="tag">Arcade</span></div>
-            <h3>Geometry Dash</h3><p>Jump, fly, and time every move to the beat.</p>
-            <a class="play" href="https://www.crazygames.com/game/geometry-dash" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+            <h3>Geometry Dash</h3><p>Jump over spikes and survive the fast-paced obstacle course.</p>
+            <a class="play" href="#unblo-player" data-game="geometry">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
           <article class="card" data-category="racing" data-name="taxi dash driving racing">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🚕</span><span class="tag">Racing</span></div>
@@ -334,7 +334,8 @@
     ttt: ["Tic-Tac-Toe", "Get three marks in a row before the computer does.", "Choose an empty square to place your X."],
     reaction: ["Reaction Rush", "Test your reflexes with a quick reaction challenge.", "Click the play area to start, then click again as soon as it turns green."],
     target: ["Target Practice", "Hit the targets before the timer runs out.", "Click or tap each moving target. You have 20 seconds."],
-    sequence: ["Color Sequence", "Watch the lights, then repeat their sequence.", "Click the colored tiles in the same order."]
+    sequence: ["Color Sequence", "Watch the lights, then repeat their sequence.", "Click the colored tiles in the same order."],
+    geometry: ["Geometry Dash", "Jump over the spikes and see how far you can get.", "Press Space, ↑, or W to jump. You can also click or tap the game."]
   };
   const colors = ["#83f2a6", "#70fff1", "#ff9d67", "#c5a3ff"];
   function drawBackground() {
@@ -369,6 +370,7 @@
     else if (id === "reaction") startReaction();
     else if (id === "target") startTarget();
     else if (id === "sequence") startSequence();
+    else if (id === "geometry") startGeometryDash();
   }
   function finishGame(message) {
     stopGame();
@@ -538,6 +540,109 @@
     };
     draw();
   }
+  function startGeometryDash() {
+    const ground = 330;
+    state = { y: ground - 32, vy: 0, grounded: true, obstacles: [], distance: 0, spawnIn: 1.15, lastTime: 0, gameOver: false };
+    state.jump = () => {
+      if (state.grounded && !state.gameOver) {
+        state.vy = -570;
+        state.grounded = false;
+      }
+    };
+    const draw = () => {
+      const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      sky.addColorStop(0, "#102e35");
+      sky.addColorStop(1, "#07110f");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(112,255,241,.12)";
+      ctx.lineWidth = 1;
+      for (let x = -((state.distance * .35) % 40); x < canvas.width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, ground);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#18352e";
+      ctx.fillRect(0, ground, canvas.width, canvas.height - ground);
+      ctx.fillStyle = "#83f2a6";
+      ctx.fillRect(0, ground, canvas.width, 3);
+
+      ctx.fillStyle = "#ff9d67";
+      state.obstacles.forEach((obstacle) => {
+        ctx.beginPath();
+        ctx.moveTo(obstacle.x, ground);
+        ctx.lineTo(obstacle.x + obstacle.width / 2, ground - obstacle.height);
+        ctx.lineTo(obstacle.x + obstacle.width, ground);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      const cubeX = 110;
+      const cubeSize = 32;
+      ctx.save();
+      ctx.translate(cubeX + cubeSize / 2, state.y + cubeSize / 2);
+      if (!state.grounded) ctx.rotate((ground - cubeSize - state.y) / 32);
+      ctx.fillStyle = "#83f2a6";
+      ctx.fillRect(-cubeSize / 2, -cubeSize / 2, cubeSize, cubeSize);
+      ctx.strokeStyle = "#e4f7eb";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-cubeSize / 2 + 3, -cubeSize / 2 + 3, cubeSize - 6, cubeSize - 6);
+      ctx.restore();
+
+      ctx.fillStyle = "#e4f7eb";
+      ctx.font = "700 18px monospace";
+      ctx.fillText(`DISTANCE ${Math.floor(state.distance / 10)}`, 20, 32);
+      if (state.gameOver) {
+        ctx.fillStyle = "rgba(5,12,10,.72)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ff9d67";
+        ctx.textAlign = "center";
+        ctx.font = "700 32px monospace";
+        ctx.fillText("CRASHED!", canvas.width / 2, 185);
+        ctx.fillStyle = "#e4f7eb";
+        ctx.font = "16px monospace";
+        ctx.fillText("Press RESTART to try again", canvas.width / 2, 220);
+        ctx.textAlign = "start";
+      }
+    };
+    const frame = (timestamp) => {
+      const delta = state.lastTime ? Math.min((timestamp - state.lastTime) / 1000, 0.04) : 0;
+      state.lastTime = timestamp;
+      if (!state.gameOver) {
+        const speed = 250 + Math.min(state.distance / 18, 170);
+        state.distance += speed * delta;
+        state.y += state.vy * delta;
+        state.vy += 1550 * delta;
+        if (state.y >= ground - 32) {
+          state.y = ground - 32;
+          state.vy = 0;
+          state.grounded = true;
+        }
+        state.spawnIn -= delta;
+        if (state.spawnIn <= 0) {
+          state.obstacles.push({ x: canvas.width + 10, width: 30, height: 34 });
+          state.spawnIn = 1.05 + Math.random() * 0.55;
+        }
+        state.obstacles.forEach((obstacle) => { obstacle.x -= speed * delta; });
+        state.obstacles = state.obstacles.filter((obstacle) => obstacle.x + obstacle.width > 0);
+        if (state.obstacles.some((obstacle) =>
+          cubeX + cubeSize - 5 > obstacle.x + 5 &&
+          cubeX + 5 < obstacle.x + obstacle.width - 5 &&
+          state.y + cubeSize - 4 > ground - obstacle.height
+        )) {
+          state.gameOver = true;
+          setStatus(`CRASHED · DISTANCE ${Math.floor(state.distance / 10)} · PRESS RESTART`);
+        }
+      }
+      draw();
+      if (!state.gameOver) animation = requestAnimationFrame(frame);
+    };
+    draw();
+    setStatus("DISTANCE 0 · SPACE / TAP TO JUMP");
+    animation = requestAnimationFrame(frame);
+  }
   function startReaction() {
     state = { phase: "ready", started: 0 };
     drawBackground(); ctx.fillStyle = "#83f2a6"; ctx.font = "700 30px monospace"; ctx.textAlign = "center"; ctx.fillText("CLICK TO START", 320, 205); ctx.textAlign = "start";
@@ -612,6 +717,8 @@
     } else if (game === "2048") {
       const directions = { arrowup: "up", w: "up", arrowdown: "down", s: "down", arrowleft: "left", a: "left", arrowright: "right", d: "right" };
       if (directions[key]) { event.preventDefault(); state.move(directions[key]); }
+    } else if (game === "geometry" && [" ", "arrowup", "w"].includes(key)) {
+      event.preventDefault(); state.jump();
     } else if (game === "pong" && ["arrowup", "w", "arrowdown", "s"].includes(key)) {
       event.preventDefault(); state.y = Math.max(0, Math.min(320, state.y + (key === "arrowup" || key === "w" ? -24 : 24)));
     } else if (["breakout", "dodger"].includes(game) && ["arrowleft", "a", "arrowright", "d"].includes(key)) {
@@ -628,6 +735,7 @@
   canvas.addEventListener("pointerdown", (event) => {
     if (game === "dodger" && state) state.x = event.offsetX * 640 / canvas.clientWidth < 320 ? Math.max(18, state.x - 35) : Math.min(622, state.x + 35);
     if (game === "reaction" && !canvas.onclick) canvas.click();
+    if (game === "geometry" && state) state.jump();
   });
   canvas.addEventListener("touchstart", (event) => {
     if (game === "2048") {
