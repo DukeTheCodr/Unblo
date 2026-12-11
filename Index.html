@@ -64,8 +64,26 @@
   #unblo .card p { min-height: 38px; margin: 0 0 15px; color: var(--muted); font-size: 12px; }
   #unblo .play { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font: 700 10px var(--mono); letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
   #unblo .play:hover { color: var(--cyan); }
-  #unblo .empty { display: none; grid-column: 1 / -1; padding: 28px; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
+  #unblo .player { margin: 0 0 24px; padding: 18px; border: 1px solid var(--green); background: var(--panel); }
+  #unblo .player[hidden] { display: none; }
+  #unblo .player-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  #unblo .player h2 { margin: 0 0 4px; }
+  #unblo .player p { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+  #unblo .player-actions { display: flex; gap: 8px; }
+  #unblo .game-button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); color: var(--green); background: var(--panel-raised); cursor: pointer; font: 700 10px var(--mono); }
+  #unblo .game-button:hover { border-color: var(--green); }
+  #unblo .game-stage { position: relative; max-width: 720px; margin: 0 auto; border: 1px solid var(--line); background: #050c0a; }
+  #unblo .game-canvas { display: block; width: 100%; aspect-ratio: 16 / 10; touch-action: none; }
+  #unblo .game-status { min-height: 22px; margin: 9px 0 0 !important; color: var(--cyan) !important; font: 11px var(--mono); text-align: center; }
+  #unblo .game-help { margin-top: 10px !important; text-align: center; }
+  #unblo .game-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px; }
+  #unblo .game-tiles[hidden] { display: none; }
+  #unblo .game-tile { display: grid; place-items: center; border: 1px solid var(--line); color: var(--ink); background: var(--panel-raised); cursor: pointer; font: 700 clamp(12px, 3vw, 22px) var(--mono); }
+  #unblo .game-tile:hover { border-color: var(--green); }
+  #unblo .game-tile.marked { color: var(--green); }
+  #unblo .game-tile.matched { color: var(--bg); background: var(--green); }
   #unblo .empty.show { display: block; }
+  #unblo .empty { display: none; grid-column: 1 / -1; padding: 28px; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
   #unblo footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 25px; padding: 16px 0 5px; border-top: 1px solid var(--line); color: var(--muted); font: 9px var(--mono); letter-spacing: .05em; }
   #unblo footer a { color: var(--green); text-decoration: none; }
   @media (max-width: 760px) { #unblo { padding: 14px; } #unblo .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #unblo .hero { margin-top: 15px; } }
@@ -83,7 +101,7 @@
         <div class="hero-content">
           <p class="eyebrow">[ PRESS START // PLAY ANYWHERE ]</p>
           <h1 id="unblo-title">FIND YOUR<br><span>NEXT GAME.</span></h1>
-          <p class="intro">Quick picks for when you have a minute to play. Pick a game, open it in a new tab, and jump straight in.</p>
+          <p class="intro">Quick picks for when you have a minute to play. Pick a game and play it right here in the arcade.</p>
           <a class="hero-link" href="#unblo-games">BROWSE THE ARCADE <span aria-hidden="true">↓</span></a>
         </div>
       </section>
@@ -95,47 +113,70 @@
         <div class="tools" role="group" aria-label="Filter games">
           <button class="filter" type="button" data-filter="all" aria-pressed="true">ALL GAMES</button>
           <button class="filter" type="button" data-filter="arcade" aria-pressed="false">ARCADE</button>
-          <button class="filter" type="button" data-filter="racing" aria-pressed="false">RACING</button>
+          <button class="filter" type="button" data-filter="classic" aria-pressed="false">CLASSIC</button>
           <button class="filter" type="button" data-filter="puzzle" aria-pressed="false">PUZZLE</button>
+          <button class="filter" type="button" data-filter="skill" aria-pressed="false">SKILL</button>
           <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search" type="search" placeholder="Search games..." aria-label="Search games"></label>
         </div>
+        <section id="unblo-player" class="player" aria-label="Game player" hidden>
+          <div class="player-head">
+            <div><p class="eyebrow">// NOW PLAYING</p><h2 class="player-title"></h2><p class="player-description"></p></div>
+            <div class="player-actions"><button class="game-button restart" type="button">RESTART</button><button class="game-button close-player" type="button">BACK</button></div>
+          </div>
+          <div class="game-stage">
+            <canvas class="game-canvas" width="640" height="400" aria-label="Game playing area"></canvas>
+            <div class="game-tiles" hidden></div>
+          </div>
+          <p class="game-status" role="status" aria-live="polite"></p>
+          <p class="game-help"></p>
+        </section>
         <div class="grid" aria-live="polite">
-          <article class="card" data-category="arcade" data-name="geometry dash rhythm platformer">
-            <div class="card-top"><span class="game-icon" aria-hidden="true">🔷</span><span class="tag">Arcade</span></div>
-            <h3>Geometry Dash</h3><p>Jump, fly, and time every move to the beat.</p>
-            <a class="play" href="https://www.crazygames.com/game/geometry-dash" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          <article class="card" data-category="arcade" data-name="snake arcade">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🐍</span><span class="tag">Arcade</span></div>
+            <h3>Snake</h3><p>Collect glowing dots and avoid your own tail.</p><a class="play" href="#unblo-player" data-game="snake">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
-          <article class="card" data-category="racing" data-name="taxi dash driving racing">
-            <div class="card-top"><span class="game-icon" aria-hidden="true">🚕</span><span class="tag">Racing</span></div>
-            <h3>Taxi Dash</h3><p>Race through the streets and get your passengers there fast.</p>
-            <a class="play" href="https://www.crazygames.com/game/taxi-dash" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          <article class="card" data-category="arcade" data-name="star dodger space avoid">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🚀</span><span class="tag">Arcade</span></div>
+            <h3>Star Dodger</h3><p>Weave through the falling space debris for a high score.</p><a class="play" href="#unblo-player" data-game="dodger">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
-          <article class="card" data-category="arcade" data-name="subway surfers runner endless">
-            <div class="card-top"><span class="game-icon" aria-hidden="true">🚆</span><span class="tag">Arcade</span></div>
-            <h3>Subway Surfers</h3><p>Dodge trains, grab coins, and keep the run going.</p>
-            <a class="play" href="https://poki.com/en/g/subway-surfers" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          <article class="card" data-category="classic" data-name="pong table tennis">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🏓</span><span class="tag">Classic</span></div>
+            <h3>Pong</h3><p>Keep the rally going against the arcade opponent.</p><a class="play" href="#unblo-player" data-game="pong">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
-          <article class="card" data-category="racing" data-name="moto x3m motorcycle stunt racing">
-            <div class="card-top"><span class="game-icon" aria-hidden="true">🏍️</span><span class="tag">Racing</span></div>
-            <h3>Moto X3M</h3><p>Hit the ramps, dodge traps, and stick the landing.</p>
-            <a class="play" href="https://poki.com/en/g/moto-x3m" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="card" data-category="racing" data-name="drift boss car drifting driving">
-            <div class="card-top"><span class="game-icon" aria-hidden="true">🏎️</span><span class="tag">Racing</span></div>
-            <h3>Drift Boss</h3><p>One button, tight corners, and a high-score chase.</p>
-            <a class="play" href="https://poki.com/en/g/drift-boss" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          <article class="card" data-category="classic" data-name="breakout brick breaker">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🧱</span><span class="tag">Classic</span></div>
+            <h3>Brick Breaker</h3><p>Move the paddle and clear every block.</p><a class="play" href="#unblo-player" data-game="breakout">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
           <article class="card" data-category="puzzle" data-name="2048 puzzle numbers">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🔢</span><span class="tag">Puzzle</span></div>
-            <h3>2048</h3><p>Slide matching tiles together and build the 2048 tile.</p>
-            <a class="play" href="https://play2048.co/" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+            <h3>2048</h3><p>Slide matching tiles together and build the 2048 tile.</p><a class="play" href="#unblo-player" data-game="2048">PLAY GAME <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card" data-category="puzzle" data-name="memory match cards">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🃏</span><span class="tag">Puzzle</span></div>
+            <h3>Memory Match</h3><p>Flip cards and find all the matching pairs.</p><a class="play" href="#unblo-player" data-game="memory">PLAY GAME <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card" data-category="classic" data-name="tic tac toe noughts crosses">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">⭕</span><span class="tag">Classic</span></div>
+            <h3>Tic-Tac-Toe</h3><p>Get three in a row against a simple computer rival.</p><a class="play" href="#unblo-player" data-game="ttt">PLAY GAME <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card" data-category="skill" data-name="reaction rush reflex">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">⚡</span><span class="tag">Skill</span></div>
+            <h3>Reaction Rush</h3><p>Wait for green, then click as quickly as you can.</p><a class="play" href="#unblo-player" data-game="reaction">PLAY GAME <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card" data-category="skill" data-name="target practice aim">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🎯</span><span class="tag">Skill</span></div>
+            <h3>Target Practice</h3><p>Hit as many targets as you can in 20 seconds.</p><a class="play" href="#unblo-player" data-game="target">PLAY GAME <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card" data-category="puzzle" data-name="color match sequence memory">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🎨</span><span class="tag">Puzzle</span></div>
+            <h3>Color Sequence</h3><p>Repeat the growing sequence of colored lights.</p><a class="play" href="#unblo-player" data-game="sequence">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
           <div class="empty" role="status">No games match that search. Try another title or category.</div>
         </div>
       </section>
     </main>
 
-    <footer><span>UNBLO // ARCADE TERMINAL</span><span>Games open on their own sites. <a href="https://github.com/DukeTheCodr/Unblo">ABOUT UNBLO ↗</a></span></footer>
+    <footer><span>UNBLO // ARCADE TERMINAL</span><span>Locally playable games. <a href="https://github.com/DukeTheCodr/Unblo">ABOUT UNBLO ↗</a></span></footer>
   </div>
 </div>
 <script>
@@ -146,7 +187,277 @@
   const buttons = [...root.querySelectorAll(".filter")];
   const search = root.querySelector(".search");
   const empty = root.querySelector(".empty");
+  const player = root.querySelector(".player");
+  const canvas = root.querySelector(".game-canvas");
+  const ctx = canvas.getContext("2d");
+  const tiles = root.querySelector(".game-tiles");
+  const status = root.querySelector(".game-status");
+  const title = root.querySelector(".player-title");
+  const description = root.querySelector(".player-description");
+  const help = root.querySelector(".game-help");
   let category = "all";
+  let game = "";
+  let state;
+  let timer;
+  let animation;
+  const descriptions = {
+    snake: ["Snake", "Collect dots and keep your growing tail out of trouble.", "Arrow keys or WASD to steer. Press restart to play again."],
+    dodger: ["Star Dodger", "Avoid the falling debris and survive as long as you can.", "Use ← / → or A / D to move. On touch screens, tap the left or right side."],
+    pong: ["Pong", "Rally the ball past the computer opponent.", "Move with ↑ / ↓ or W / S. First to five points wins."],
+    breakout: ["Brick Breaker", "Clear the blocks without letting the ball fall.", "Move with ← / → or A / D. You can also move your pointer over the game."],
+    "2048": ["2048", "Combine matching numbers to reach 2048.", "Use the arrow keys or swipe the board."],
+    memory: ["Memory Match", "Find all eight matching pairs.", "Select two cards to flip them."],
+    ttt: ["Tic-Tac-Toe", "Get three marks in a row before the computer does.", "Choose an empty square to place your X."],
+    reaction: ["Reaction Rush", "Test your reflexes with a quick reaction challenge.", "Click the play area to start, then click again as soon as it turns green."],
+    target: ["Target Practice", "Hit the targets before the timer runs out.", "Click or tap each moving target. You have 20 seconds."],
+    sequence: ["Color Sequence", "Watch the lights, then repeat their sequence.", "Click the colored tiles in the same order."]
+  };
+  const colors = ["#83f2a6", "#70fff1", "#ff9d67", "#c5a3ff"];
+  function drawBackground() {
+    ctx.fillStyle = "#050c0a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  function stopGame() {
+    clearInterval(timer);
+    clearTimeout(timer);
+    cancelAnimationFrame(animation);
+    timer = null;
+    animation = null;
+  }
+  function setStatus(text) { status.textContent = text; }
+  function begin(id) {
+    stopGame();
+    canvas.onclick = null;
+    tiles.style.gridTemplateColumns = "";
+    game = id;
+    [title.textContent, description.textContent, help.textContent] = descriptions[id];
+    player.hidden = false;
+    tiles.hidden = true;
+    canvas.hidden = false;
+    root.querySelector(".player").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (id === "snake") startSnake();
+    else if (id === "2048") start2048();
+    else if (id === "memory") startMemory();
+    else if (id === "ttt") startTicTacToe();
+    else if (id === "pong") startPong();
+    else if (id === "breakout") startBreakout();
+    else if (id === "dodger") startDodger();
+    else if (id === "reaction") startReaction();
+    else if (id === "target") startTarget();
+    else if (id === "sequence") startSequence();
+  }
+  function finishGame(message) {
+    stopGame();
+    setStatus(message);
+  }
+  root.querySelector(".close-player").addEventListener("click", () => {
+    stopGame();
+    player.hidden = true;
+    tiles.replaceChildren();
+    canvas.hidden = false;
+  });
+  root.querySelector(".restart").addEventListener("click", () => { if (game) begin(game); });
+  root.querySelectorAll(".play").forEach((link) => link.addEventListener("click", (event) => {
+    event.preventDefault();
+    begin(link.dataset.game);
+  }));
+  function startSnake() {
+    state = { snake: [{ x: 8, y: 8 }], dir: { x: 1, y: 0 }, next: { x: 1, y: 0 }, food: { x: 4, y: 7 }, score: 0, over: false };
+    const placeFood = () => { state.food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 12) }; };
+    const tick = () => {
+      if (state.over) return;
+      state.dir = state.next;
+      const head = { x: state.snake[0].x + state.dir.x, y: state.snake[0].y + state.dir.y };
+      if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 12 || state.snake.some((part) => part.x === head.x && part.y === head.y)) {
+        state.over = true; finishGame(`Game over — score ${state.score}. Press restart to try again.`); return;
+      }
+      state.snake.unshift(head);
+      if (head.x === state.food.x && head.y === state.food.y) { state.score++; placeFood(); } else state.snake.pop();
+      drawSnake();
+    };
+    const drawSnake = () => {
+      drawBackground(); const w = 32, h = 32;
+      ctx.fillStyle = "#ff9d67"; ctx.fillRect(state.food.x * w + 5, state.food.y * h + 5, 22, 22);
+      ctx.fillStyle = "#83f2a6"; state.snake.forEach((part) => ctx.fillRect(part.x * w + 2, part.y * h + 2, 28, 28));
+      setStatus(`SCORE ${state.score}`);
+    };
+    state.step = (dx, dy) => { if (dx !== -state.dir.x || dy !== -state.dir.y) state.next = { x: dx, y: dy }; };
+    drawSnake(); timer = setInterval(tick, 135);
+  }
+  function start2048() {
+    canvas.hidden = true; tiles.hidden = false;
+    state = { board: Array(16).fill(0), score: 0 };
+    const spawn = () => { const free = state.board.map((v, i) => v ? -1 : i).filter((i) => i >= 0); if (free.length) state.board[free[Math.floor(Math.random() * free.length)]] = Math.random() < .9 ? 2 : 4; };
+    const draw = () => {
+      tiles.replaceChildren();
+      state.board.forEach((value, i) => {
+        const tile = document.createElement("div"); tile.className = "game-tile"; tile.textContent = value || ""; tile.style.background = value ? `rgba(131,242,166,${Math.min(.18 + Math.log2(value) * .045, .65)})` : "rgba(16,33,28,.55)"; tiles.append(tile);
+      });
+      setStatus(`SCORE ${state.score}`);
+    };
+    state.move = (direction) => {
+      const old = state.board.join(",");
+      for (let line = 0; line < 4; line++) {
+        let indexes = Array.from({ length: 4 }, (_, n) => direction === "left" ? line * 4 + n : direction === "right" ? line * 4 + (3 - n) : direction === "up" ? n * 4 + line : (3 - n) * 4 + line);
+        let values = indexes.map((i) => state.board[i]).filter(Boolean);
+        for (let j = 0; j < values.length - 1; j++) if (values[j] === values[j + 1]) { values[j] *= 2; state.score += values[j]; values.splice(j + 1, 1); }
+        values = values.concat(Array(4 - values.length).fill(0));
+        indexes.forEach((i, j) => { state.board[i] = values[j]; });
+      }
+      if (old !== state.board.join(",")) spawn();
+      draw();
+      if (state.board.includes(2048)) finishGame(`You made 2048! Score ${state.score}.`);
+    };
+    spawn(); spawn(); draw();
+  }
+  function startMemory() {
+    canvas.hidden = true; tiles.hidden = false; tiles.style.gridTemplateColumns = "repeat(4, 1fr)";
+    state = { values: ["◆", "●", "▲", "★", "◆", "●", "▲", "★", "✦", "♥", "✦", "♥", "☀", "☂", "☀", "☂"].sort(() => Math.random() - .5), open: [], matched: new Set(), moves: 0, locked: false };
+    const draw = () => {
+      tiles.replaceChildren();
+      state.values.forEach((value, i) => {
+        const button = document.createElement("button"); button.type = "button"; button.className = "game-tile"; button.textContent = state.matched.has(i) || state.open.includes(i) ? value : "?";
+        if (state.matched.has(i)) button.classList.add("matched"); else if (state.open.includes(i)) button.classList.add("marked");
+        button.disabled = state.matched.has(i) || state.open.includes(i) || state.locked;
+        button.addEventListener("click", () => {
+          state.open.push(i); draw();
+          if (state.open.length === 2) {
+            state.moves++; state.locked = true;
+            if (state.values[state.open[0]] === state.values[state.open[1]]) { state.open.forEach((index) => state.matched.add(index)); state.open = []; state.locked = false; draw(); }
+            else timer = setTimeout(() => { state.open = []; state.locked = false; draw(); }, 650);
+          }
+          setStatus(`PAIRS ${state.matched.size / 2} / 8 · MOVES ${state.moves}`);
+          if (state.matched.size === 16) setStatus(`All pairs found in ${state.moves} moves!`);
+        }); tiles.append(button);
+      });
+      setStatus(`PAIRS ${state.matched.size / 2} / 8 · MOVES ${state.moves}`);
+    };
+    draw();
+  }
+  function startTicTacToe() {
+    canvas.hidden = true; tiles.hidden = false; tiles.style.gridTemplateColumns = "repeat(3, 1fr)";
+    state = { board: Array(9).fill(""), done: false };
+    const win = (mark) => [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some((line) => line.every((i) => state.board[i] === mark));
+    const draw = () => {
+      tiles.replaceChildren();
+      state.board.forEach((mark, i) => {
+        const button = document.createElement("button"); button.type = "button"; button.className = "game-tile"; button.textContent = mark; button.disabled = Boolean(mark) || state.done;
+        button.addEventListener("click", () => {
+          state.board[i] = "X";
+          if (win("X")) { state.done = true; setStatus("You win! Press restart for another round."); }
+          else if (state.board.every(Boolean)) { state.done = true; setStatus("It's a draw. Press restart to play again."); }
+          else {
+            const choices = state.board.map((v, n) => v ? -1 : n).filter((n) => n >= 0);
+            state.board[choices[Math.floor(Math.random() * choices.length)]] = "O";
+            if (win("O")) { state.done = true; setStatus("Computer wins. Press restart to try again."); }
+            else if (state.board.every(Boolean)) { state.done = true; setStatus("It's a draw. Press restart to play again."); }
+          }
+          draw();
+        }); tiles.append(button);
+      });
+      if (!state.done) setStatus("YOUR TURN · X");
+    };
+    draw();
+  }
+  function startPong() {
+    state = { y: 160, ball: { x: 320, y: 200, vx: 4, vy: 2 }, cpu: 160, score: [0, 0] };
+    const draw = () => {
+      drawBackground(); ctx.fillStyle = "#83f2a6"; ctx.fillRect(18, state.y, 12, 80); ctx.fillRect(610, state.cpu, 12, 80);
+      ctx.fillRect(state.ball.x - 7, state.ball.y - 7, 14, 14); ctx.fillStyle = "#91aa9c"; ctx.font = "24px monospace"; ctx.fillText(state.score.join("  :  "), 280, 35);
+      state.ball.x += state.ball.vx; state.ball.y += state.ball.vy;
+      if (state.ball.y < 8 || state.ball.y > 392) state.ball.vy *= -1;
+      state.cpu += (state.ball.y - (state.cpu + 40)) * .055;
+      if (state.ball.x < 38 && state.ball.y > state.y - 8 && state.ball.y < state.y + 88) { state.ball.vx = Math.abs(state.ball.vx) * 1.04; state.ball.vy += (state.ball.y - state.y - 40) * .04; }
+      if (state.ball.x > 602 && state.ball.y > state.cpu - 8 && state.ball.y < state.cpu + 88) state.ball.vx = -Math.abs(state.ball.vx);
+      if (state.ball.x < 0 || state.ball.x > 640) {
+        state.score[state.ball.x > 640 ? 0 : 1]++;
+        if (state.score.includes(5)) { finishGame(state.score[0] === 5 ? "You win! Press restart to play again." : "Computer wins. Press restart to try again."); return; }
+        state.ball = { x: 320, y: 200, vx: state.ball.x < 0 ? 4 : -4, vy: 2 };
+      }
+      animation = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+  function startBreakout() {
+    state = { x: 320, y: 320, vx: 3, vy: -4, paddle: 270, bricks: Array.from({ length: 30 }, (_, i) => ({ x: 22 + (i % 10) * 60, y: 35 + Math.floor(i / 10) * 28, live: true })) };
+    const draw = () => {
+      drawBackground(); ctx.fillStyle = "#ff9d67"; state.bricks.filter((b) => b.live).forEach((b) => ctx.fillRect(b.x, b.y, 48, 16));
+      ctx.fillStyle = "#83f2a6"; ctx.fillRect(state.paddle, 370, 100, 12); ctx.beginPath(); ctx.arc(state.x, state.y, 8, 0, Math.PI * 2); ctx.fill();
+      state.x += state.vx; state.y += state.vy;
+      if (state.x < 8 || state.x > 632) state.vx *= -1;
+      if (state.y < 8) state.vy *= -1;
+      if (state.y > 360 && state.x > state.paddle - 8 && state.x < state.paddle + 108) { state.vy = -Math.abs(state.vy); state.vx += (state.x - state.paddle - 50) * .035; }
+      state.bricks.forEach((b) => { if (b.live && state.x > b.x - 8 && state.x < b.x + 56 && state.y > b.y - 8 && state.y < b.y + 24) { b.live = false; state.vy *= -1; } });
+      setStatus(`BLOCKS LEFT ${state.bricks.filter((b) => b.live).length}`);
+      if (!state.bricks.some((b) => b.live)) { finishGame("Board cleared! Press restart to play again."); return; }
+      if (state.y > 405) { finishGame("Ball lost. Press restart to try again."); return; }
+      animation = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+  function startDodger() {
+    state = { x: 320, obstacles: [], score: 0, tick: 0 };
+    const draw = () => {
+      drawBackground(); state.tick++;
+      if (state.tick % 32 === 0) state.obstacles.push({ x: Math.random() * 600 + 10, y: -20 });
+      ctx.fillStyle = "#83f2a6"; ctx.beginPath(); ctx.moveTo(state.x, 360); ctx.lineTo(state.x - 16, 390); ctx.lineTo(state.x + 16, 390); ctx.fill();
+      ctx.fillStyle = "#ff9d67";
+      state.obstacles.forEach((o) => { o.y += 3 + Math.min(state.score / 100, 4); ctx.fillRect(o.x, o.y, 24, 24); });
+      state.obstacles = state.obstacles.filter((o) => o.y < 410);
+      if (state.obstacles.some((o) => o.y > 355 && o.y < 390 && Math.abs(o.x - state.x) < 28)) { finishGame(`Crashed — score ${state.score}. Press restart to try again.`); return; }
+      state.score++; setStatus(`DISTANCE ${state.score}`);
+      animation = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+  function startReaction() {
+    state = { phase: "ready", started: 0 };
+    drawBackground(); ctx.fillStyle = "#83f2a6"; ctx.font = "700 30px monospace"; ctx.textAlign = "center"; ctx.fillText("CLICK TO START", 320, 205); ctx.textAlign = "start";
+    setStatus("Click the game area when you're ready.");
+    canvas.onclick = () => {
+      if (state.phase === "ready" || state.phase === "done") {
+        state.phase = "wait"; drawBackground(); ctx.fillStyle = "#ff9d67"; ctx.font = "700 28px monospace"; ctx.textAlign = "center"; ctx.fillText("WAIT FOR GREEN...", 320, 205); ctx.textAlign = "start"; setStatus("Don't click yet!");
+        timer = setTimeout(() => { state.phase = "go"; state.started = performance.now(); drawBackground(); ctx.fillStyle = "#83f2a6"; ctx.fillRect(0, 0, 640, 400); ctx.fillStyle = "#07110f"; ctx.font = "700 34px monospace"; ctx.textAlign = "center"; ctx.fillText("CLICK NOW!", 320, 205); ctx.textAlign = "start"; }, 1200 + Math.random() * 2200);
+      } else if (state.phase === "wait") { clearTimeout(timer); state.phase = "done"; setStatus("Too soon! Click to try again."); }
+      else if (state.phase === "go") { const ms = Math.round(performance.now() - state.started); state.phase = "done"; drawBackground(); ctx.fillStyle = "#83f2a6"; ctx.font = "700 34px monospace"; ctx.textAlign = "center"; ctx.fillText(`${ms} ms`, 320, 205); ctx.textAlign = "start"; setStatus(`Your reaction time: ${ms} ms. Click to try again.`); }
+    };
+  }
+  function startTarget() {
+    state = { x: 320, y: 200, score: 0, time: 20 };
+    const place = () => { state.x = 35 + Math.random() * 570; state.y = 35 + Math.random() * 330; };
+    const draw = () => { drawBackground(); ctx.fillStyle = "#83f2a6"; ctx.beginPath(); ctx.arc(state.x, state.y, 23, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#07110f"; ctx.beginPath(); ctx.arc(state.x, state.y, 8, 0, Math.PI * 2); ctx.fill(); };
+    canvas.onclick = (event) => {
+      if (state.time <= 0) return;
+      const rect = canvas.getBoundingClientRect(); const x = (event.clientX - rect.left) * 640 / rect.width; const y = (event.clientY - rect.top) * 400 / rect.height;
+      if (Math.hypot(x - state.x, y - state.y) < 30) { state.score++; place(); draw(); setStatus(`HITS ${state.score} · ${state.time}s`); }
+    };
+    place(); draw(); setStatus("HITS 0 · 20s");
+    timer = setInterval(() => { state.time--; setStatus(`HITS ${state.score} · ${state.time}s`); if (state.time <= 0) finishGame(`Time! You hit ${state.score} targets. Press restart to play again.`); }, 1000);
+  }
+  function startSequence() {
+    canvas.hidden = true; tiles.hidden = false; tiles.style.gridTemplateColumns = "repeat(2, 1fr)";
+    state = { sequence: [], input: [], showing: false, level: 0 };
+    const draw = () => {
+      tiles.replaceChildren();
+      colors.forEach((color, i) => {
+        const button = document.createElement("button"); button.type = "button"; button.className = "game-tile"; button.textContent = ["●", "■", "▲", "◆"][i]; button.style.color = color; button.addEventListener("click", () => {
+          if (state.showing) return;
+          state.input.push(i);
+          if (state.input[state.input.length - 1] !== state.sequence[state.input.length - 1]) { setStatus(`Wrong sequence — you reached level ${state.level}. Press restart to try again.`); state.showing = true; return; }
+          if (state.input.length === state.sequence.length) { state.level++; state.input = []; setStatus(`LEVEL ${state.level} · WATCH THE SEQUENCE`); timer = setTimeout(next, 650); }
+        }); tiles.append(button);
+      });
+      setStatus("Watch the sequence, then repeat it.");
+    };
+    const next = () => {
+      state.sequence.push(Math.floor(Math.random() * 4)); state.showing = true; let n = 0;
+      const flash = () => {
+        if (n >= state.sequence.length) { state.showing = false; state.input = []; setStatus(`LEVEL ${state.level + 1} · YOUR TURN`); return; }
+        const button = tiles.children[state.sequence[n++]]; button.classList.add("matched"); timer = setTimeout(() => { button.classList.remove("matched"); timer = setTimeout(flash, 160); }, 360);
+      }; flash();
+    };
+    draw(); next();
+  }
   function updateGames() {
     const query = search.value.trim().toLowerCase();
     let visible = 0;
@@ -164,5 +475,52 @@
     updateGames();
   }));
   search.addEventListener("input", updateGames);
+  document.addEventListener("keydown", (event) => {
+    if (player.hidden) return;
+    const key = event.key.toLowerCase();
+    if (game === "snake") {
+      const moves = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+      if (moves[key]) { event.preventDefault(); state.step(...moves[key]); }
+    } else if (game === "2048") {
+      const directions = { arrowup: "up", w: "up", arrowdown: "down", s: "down", arrowleft: "left", a: "left", arrowright: "right", d: "right" };
+      if (directions[key]) { event.preventDefault(); state.move(directions[key]); }
+    } else if (game === "pong" && ["arrowup", "w", "arrowdown", "s"].includes(key)) {
+      event.preventDefault(); state.y = Math.max(0, Math.min(320, state.y + (key === "arrowup" || key === "w" ? -24 : 24)));
+    } else if (["breakout", "dodger"].includes(game) && ["arrowleft", "a", "arrowright", "d"].includes(key)) {
+      event.preventDefault(); const amount = key === "arrowleft" || key === "a" ? -25 : 25;
+      if (game === "breakout") state.paddle = Math.max(0, Math.min(540, state.paddle + amount));
+      else state.x = Math.max(18, Math.min(622, state.x + amount));
+    }
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (game !== "breakout" || !state) return;
+    const rect = canvas.getBoundingClientRect();
+    state.paddle = Math.max(0, Math.min(540, (event.clientX - rect.left) * 640 / rect.width - 50));
+  });
+  canvas.addEventListener("pointerdown", (event) => {
+    if (game === "dodger" && state) state.x = event.offsetX * 640 / canvas.clientWidth < 320 ? Math.max(18, state.x - 35) : Math.min(622, state.x + 35);
+    if (game === "reaction" && !canvas.onclick) canvas.click();
+  });
+  canvas.addEventListener("touchstart", (event) => {
+    if (game === "2048") {
+      const touch = event.changedTouches[0]; state.touch = { x: touch.clientX, y: touch.clientY };
+    }
+  }, { passive: true });
+  canvas.addEventListener("touchend", (event) => {
+    if (game !== "2048" || !state.touch) return;
+    const touch = event.changedTouches[0]; const dx = touch.clientX - state.touch.x; const dy = touch.clientY - state.touch.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) state.move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+    state.touch = null;
+  }, { passive: true });
+  tiles.addEventListener("touchstart", (event) => {
+    if (game !== "2048") return;
+    const touch = event.changedTouches[0]; state.touch = { x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+  tiles.addEventListener("touchend", (event) => {
+    if (game !== "2048" || !state.touch) return;
+    const touch = event.changedTouches[0]; const dx = touch.clientX - state.touch.x; const dy = touch.clientY - state.touch.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) state.move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+    state.touch = null;
+  }, { passive: true });
 })();
 </script>
