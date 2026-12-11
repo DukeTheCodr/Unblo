@@ -382,6 +382,7 @@
   });
   root.querySelector(".restart").addEventListener("click", () => { if (game) begin(game); });
   root.querySelectorAll(".play").forEach((link) => link.addEventListener("click", (event) => {
+    if (!link.dataset.game) return;
     event.preventDefault();
     begin(link.dataset.game);
   }));
