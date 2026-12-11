@@ -108,7 +108,7 @@
 
       <section id="unblo-games" aria-labelledby="unblo-games-title">
         <div class="section-head">
-          <div><p class="eyebrow">// SELECT A GAME</p><h2 id="unblo-games-title">Featured games</h2><p class="section-note">Popular browser-game picks, ready when you are.</p></div>
+          <div><p class="eyebrow">// SELECT A GAME</p><h2 id="unblo-games-title">Featured games</h2><p class="section-note">Over 200 browser-game picks, including local arcade classics.</p></div>
         </div>
         <div class="tools" role="group" aria-label="Filter games">
           <button class="filter" type="button" data-filter="all" aria-pressed="true">ALL GAMES</button>
@@ -116,6 +116,9 @@
           <button class="filter" type="button" data-filter="classic" aria-pressed="false">CLASSIC</button>
           <button class="filter" type="button" data-filter="puzzle" aria-pressed="false">PUZZLE</button>
           <button class="filter" type="button" data-filter="skill" aria-pressed="false">SKILL</button>
+          <button class="filter" type="button" data-filter="racing" aria-pressed="false">RACING</button>
+          <button class="filter" type="button" data-filter="sports" aria-pressed="false">SPORTS</button>
+          <button class="filter" type="button" data-filter="action" aria-pressed="false">ACTION</button>
           <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search" type="search" placeholder="Search games..." aria-label="Search games"></label>
         </div>
         <section id="unblo-player" class="player" aria-label="Game player" hidden>
@@ -171,6 +174,31 @@
             <div class="card-top"><span class="game-icon" aria-hidden="true">🎨</span><span class="tag">Puzzle</span></div>
             <h3>Color Sequence</h3><p>Repeat the growing sequence of colored lights.</p><a class="play" href="#unblo-player" data-game="sequence">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
+          <article class="card" data-category="arcade" data-name="geometry dash rhythm platformer">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🔷</span><span class="tag">Arcade</span></div>
+            <h3>Geometry Dash</h3><p>Jump, fly, and time every move to the beat.</p>
+            <a class="play" href="https://www.crazygames.com/game/geometry-dash" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="card" data-category="racing" data-name="taxi dash driving racing">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🚕</span><span class="tag">Racing</span></div>
+            <h3>Taxi Dash</h3><p>Race through the streets and get passengers there fast.</p>
+            <a class="play" href="https://www.crazygames.com/game/taxi-dash" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="card" data-category="arcade" data-name="subway surfers runner endless">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🚆</span><span class="tag">Arcade</span></div>
+            <h3>Subway Surfers</h3><p>Dodge trains, grab coins, and keep the run going.</p>
+            <a class="play" href="https://poki.com/en/g/subway-surfers" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="card" data-category="racing" data-name="moto x3m motorcycle stunt racing">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🏍️</span><span class="tag">Racing</span></div>
+            <h3>Moto X3M</h3><p>Hit the ramps, dodge traps, and stick every landing.</p>
+            <a class="play" href="https://poki.com/en/g/moto-x3m" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="card" data-category="racing" data-name="drift boss car drifting driving">
+            <div class="card-top"><span class="game-icon" aria-hidden="true">🏎️</span><span class="tag">Racing</span></div>
+            <h3>Drift Boss</h3><p>One button, tight corners, and a high-score chase.</p>
+            <a class="play" href="https://poki.com/en/g/drift-boss" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+          </article>
           <div class="empty" role="status">No games match that search. Try another title or category.</div>
         </div>
       </section>
@@ -183,10 +211,106 @@
 (() => {
   const root = document.getElementById("unblo");
   if (!root) return;
+  const catalog = [
+    ["Adam and Eve","puzzle"],["Agar.io","arcade"],["Among Us","action"],["Apple Shooter","skill"],
+    ["Basket Random","sports"],["Basketball Stars","sports"],["Battle Dudes","action"],["Bloons TD 5","strategy"],
+    ["Bob the Robber","action"],["Bomb It","action"],["Bullet Force","action"],["Bunny Hop","arcade"],
+    ["Cat Ninja","arcade"],["Chicken Merge","strategy"],["Color Tunnel","arcade"],["Cooking Fever","puzzle"],
+    ["CraftMine","arcade"],["Crossy Road","arcade"],["Cut the Rope","puzzle"],["Dino Run","arcade"],
+    ["Drive Mad","racing"],["Duck Life","racing"],["Dumb Ways to Die","puzzle"],["Eggy Car","racing"],
+    ["Earn to Die","racing"],["Elastic Man","skill"],["Fireboy and Watergirl","puzzle"],["Friday Night Funkin","skill"],
+    ["Getaway Shootout","action"],["Happy Wheels","arcade"],["Helix Jump","arcade"],["Hill Climb Racing","racing"],
+    ["House of Hazards","action"],["Idle Breakout","arcade"],["Infinity Loop","puzzle"],["Jetpack Joyride","arcade"],
+    ["Johnny Upgrade","action"],["Just Build","action"],["Krunker","action"],["Ludo Classic","puzzle"],
+    ["Mahjong Titans","puzzle"],["Madalin Stunt Cars","racing"],["Merge Cannon","strategy"],["Minesweeper","puzzle"],
+    ["Moto Maniac","racing"],["Ninja Cat","arcade"],["OvO","arcade"],["Paper.io","action"],
+    ["Parking Fury","racing"],["Penalty Shooters","sports"],["Pixel Gun 3D","action"],["PolyTrack","racing"],
+    ["Raft Wars","action"],["Red Ball","arcade"],["Retro Bowl","sports"],["Rolly Vortex","arcade"],
+    ["Rooftop Snappers","action"],["Shell Shockers","action"],["Slope","arcade"],["Snow Rider","racing"],
+    ["Soccer Skills","sports"],["Space Waves","arcade"],["Stickman Hook","arcade"],["Super Mario Bros","arcade"],
+    ["Superhot","action"],["Temple of Boom","action"],["The Impossible Quiz","puzzle"],["Tiny Fishing","puzzle"],
+    ["Tunnel Rush","arcade"],["Two Punk Racing","racing"],["Vex","arcade"],["Vex 5","arcade"],
+    ["Vex 6","arcade"],["Vex 7","arcade"],["Wheelie Bike","skill"],["World Cup Soccer","sports"],
+    ["Zombocalypse","action"],["Zombies Run","arcade"],["1 on 1 Soccer","sports"],["1v1.LOL","action"],
+    ["10 Seconds to Escape","arcade"],["1010 Color Match","puzzle"],["2048 Merge","puzzle"],["2D Air Hockey","sports"],
+    ["3D Free Kick","sports"],["3D Moto Simulator","racing"],["4 Colors","puzzle"],["8 Ball Pool","sports"],
+    ["Ace Gangster","action"],["Adventure Capitalist","strategy"],["Age of War","strategy"],["Alien Invasion","action"],
+    ["Amazing Bubble Breaker","puzzle"],["Among Us Jigsaw","puzzle"],["Archery King","sports"],["Army Commander","strategy"],
+    ["Backflip Dive","skill"],["Bad Ice Cream","arcade"],["Ball Blast","arcade"],["Ball Sort Puzzle","puzzle"],
+    ["Balloon Tower Defense","strategy"],["Basketball Legends","sports"],["Basket Swooshes","sports"],["Battle Pirates","action"],
+    ["Block Blast","puzzle"],["Block Craft","strategy"],["Block Tunnel","arcade"],["Blocky Cars","racing"],
+    ["Bottle Flip","skill"],["Brain Dots","puzzle"],["Brain Test","puzzle"],["Bridge Builder","puzzle"],
+    ["Bubble Shooter","puzzle"],["Bumper Car","racing"],["Burger Clicker","strategy"],["Cake Shop","puzzle"],
+    ["Candy Crush","puzzle"],["Candy Match","puzzle"],["Car Drift","racing"],["Car Eats Car","racing"],
+    ["Car Parking","racing"],["Card Crawl","puzzle"],["Castle Defense","strategy"],["Cave Runner","arcade"],
+    ["Checkers","puzzle"],["Chess Classic","puzzle"],["Chicken Dash","arcade"],["Clash of Tanks","strategy"],
+    ["Classic Pool","sports"],["Clicker Heroes","strategy"],["Color Lines","puzzle"],["Color Road","arcade"],
+    ["Crazy Climber","arcade"],["Crazy Roll","arcade"],["Cube Escape","puzzle"],["Cyber Cars","racing"],
+    ["Doodle Jump","arcade"],["Dragon Ball Z Battle","action"],["Draw Climber","arcade"],["Dreadhead Parkour","arcade"],
+    ["Drift Hunters","racing"],["Drift Racing","racing"],["Dunk Shot","sports"],["Egg Toss","skill"],
+    ["Endless Runner","arcade"],["Escape From School","puzzle"],["F1 Racing","racing"],["Farm Merge","strategy"],
+    ["Fire Truck Driver","racing"],["Fishing Frenzy","sports"],["FNF B-Side","skill"],["Football Blitz","sports"],
+    ["Football Legends","sports"],["Fortnite Creative","action"],["Free Kick Goal","sports"],["Fruit Ninja","arcade"],
+    ["Geometry Jump","arcade"],["Golf Battle","sports"],["Granny","action"],["Gun Mayhem","action"],
+    ["Hangman","puzzle"],["Hanger","arcade"],["Helicopter Escape","action"],["Highway Rider","racing"],
+    ["Hockey Stars","sports"],["Hoop Stars","sports"],["Human Vehicle","puzzle"],["Idle Ants","strategy"],
+    ["Idle Miner","strategy"],["Impossible Stunt","racing"],["Infiltration","action"],["Jelly Doods","puzzle"],
+    ["Jet Ski Racing","racing"],["Jumping Clown","arcade"],["Karate Bros","action"],["Kitchen Rush","puzzle"],
+    ["Knife Hit","skill"],["Laser Cannon","puzzle"],["Line Rider","arcade"],["Little Alchemy","puzzle"],
+    ["Log Runner","arcade"],["Lumberjack","arcade"],["Maze Planet","puzzle"],["Mega Ramp","racing"],
+    ["Merge Battles","strategy"],["Monster Truck","racing"],["Moto Trial","racing"],["Neon Biker","racing"],
+    ["Ninja Hands","action"],["Ninja Runner","arcade"],["Offroad Outlaws","racing"],["Parkour Race","racing"],
+    ["Penguin Dash","arcade"],["Pinball Breakout","arcade"],["Pixel Survival","action"],["Plane Crash","racing"],
+    ["Platform Panic","arcade"],["Pocket League","sports"],["Pool 8 Ball","sports"],["Racing Rocket","racing"],
+    ["Railway Puzzle","puzzle"],["Ragdoll Archers","sports"],["Red and Blue","puzzle"],["Rescue Cut","puzzle"],
+    ["Rocket League","sports"],["Roller Baller","arcade"],["Rugby Challenge","sports"],["Running Fred","arcade"],
+    ["Sausage Run","arcade"],["Ship Control","racing"],["Short Life","arcade"],["Skateboard Challenge","sports"],
+    ["Sky Riders","racing"],["Smash Karts","racing"],["Snake 2048","arcade"],["Snowball io","action"],
+    ["Soccer Stars","sports"],["Space Invaders","arcade"],["Spider Solitaire","puzzle"],["Stack Fall","arcade"],
+    ["Stick Duel","action"],["Stick Fighter","action"],["Stunt Master","racing"],["Sudoku","puzzle"],
+    ["Tank Trouble","action"],["Tetris","puzzle"],["The Heist","action"],["Theme Park Tycoon","strategy"],
+    ["Tower Defense","strategy"],["Tower of Hanoi","puzzle"],["Traffic Racer","racing"],["Train Puzzle","puzzle"],
+    ["Treasure Hunt","puzzle"],["Truck Racing","racing"],["Truck Simulator","racing"],["UFO Run","arcade"],
+    ["Ultimate Racing","racing"],["Water Sort","puzzle"],["Whack a Mole","skill"],["Word Scramble","puzzle"],
+    ["Zombie Defense","strategy"],["Zombie Derby","racing"],["Zoo Merge","strategy"],["Arcade Basketball","sports"],
+    ["Alien Shooter","action"],["Aqua Park","arcade"],["Arena Fight","action"],["Arrow Fest","arcade"],
+    ["Asteroid Dodge","arcade"],["Auto Racing","racing"],["Badminton Clash","sports"],["Balloon Pop","skill"],
+    ["Bank Robbery","action"],["Baseball Pro","sports"],["Basket Stars","sports"],["Bicycle Stunt","racing"],
+    ["Big Farm","strategy"],["Bike Racing","racing"],["Blackjack","puzzle"],["Bloxorz","puzzle"],
+    ["Boom Beach","strategy"],["Boxing Ring","sports"],["Build Royale","action"],["Bumblebee Runner","arcade"],
+    ["Catch the Candy","puzzle"],["Car Battle","racing"],["City Car Racer","racing"],["Coin Pusher","puzzle"],
+    ["Cowboy Duel","action"],["Crazy Taxi","racing"],["Cricket Clash","sports"],["Cube Surfer","arcade"],
+    ["Cycling Hero","sports"],["Dark Ninja","action"],["Dead Zed","action"],["Desert Rally","racing"],
+    ["Dino Zoo","strategy"],["Dodge and Burn","arcade"],["Domino Block","puzzle"],["Dragon Dash","arcade"],
+    ["Electric Highway","racing"],["Falling Ball","arcade"],["Fastlane Racing","racing"],["Fire Snake","arcade"],
+    ["Flappy Bird","arcade"],["Flip Bottle","skill"],["Flying Car","racing"],["Football Cup","sports"],
+    ["Galaxy Shooter","action"],["Gladiator Clash","action"],["Go Kart Racing","racing"],["Golf Mania","sports"],
+    ["Gravity Ball","arcade"],["Halloween Defense","strategy"],["Hoop Jump","sports"],["Hunter Hit","action"],
+    ["Ice Fishing","sports"],["Island Survival","action"],["Jungle Adventure","arcade"],["Karate Punch","sports"],
+    ["Land Grab","strategy"],["Laser Defense","strategy"],["Magic Tiles","skill"],["Match 3 Garden","puzzle"],
+    ["Meteor Strike","action"],["Mini Golf","sports"],["Moto Stunt","racing"],["Mountain Bike","racing"],
+    ["Ninja Adventure","action"],["Ocean Fishing","sports"],["Paintball Arena","action"],["Piano Tiles","skill"],
+    ["Pirate Battle","action"],["Puzzle Blocks","puzzle"],["Robot Battle","action"],["Rocket Car","racing"],
+    ["Rolling Sky","arcade"],["Samurai Clash","action"],["Shooter Online","action"],["Skate Hooligans","sports"],
+    ["Snowboard Race","racing"],["Speed Car","racing"],["Spider Fighting","action"],["Street Basketball","sports"],
+    ["Sushi Roll","puzzle"],["Tank Wars","action"],["Target Dash","skill"],["Tennis Clash","sports"],
+    ["Trap the Cat","puzzle"],["Truck Mania","racing"],["Volley Ball","sports"],["War Machines","action"],
+    ["Wild West Duel","action"],["Zombie Sniper","action"]
+  ];
+  const grid = root.querySelector(".grid");
+  const empty = root.querySelector(".empty");
+  catalog.forEach(([name, category], index) => {
+    const icon = { arcade:"🕹️", puzzle:"🧩", racing:"🏁", sports:"🏅", action:"⚔️", skill:"🎯", strategy:"♟️" }[category] || "🎮";
+    const article = document.createElement("article");
+    article.className = "card";
+    article.dataset.category = category;
+    article.dataset.name = name.toLowerCase();
+    article.innerHTML = `<div class="card-top"><span class="game-icon" aria-hidden="true">${icon}</span><span class="tag">${category}</span></div><h3>${name}</h3><p>Open ${name} in a new tab and start playing.</p><a class="play" href="https://www.crazygames.com/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>`;
+    grid.insertBefore(article, empty);
+  });
   const cards = [...root.querySelectorAll(".card")];
   const buttons = [...root.querySelectorAll(".filter")];
   const search = root.querySelector(".search");
-  const empty = root.querySelector(".empty");
   const player = root.querySelector(".player");
   const canvas = root.querySelector(".game-canvas");
   const ctx = canvas.getContext("2d");
