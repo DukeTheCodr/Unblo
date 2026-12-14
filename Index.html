@@ -75,6 +75,8 @@
   #unblo .game-button:hover { border-color: var(--green); }
   #unblo .game-stage { position: relative; max-width: 720px; margin: 0 auto; border: 1px solid var(--line); background: #050c0a; }
   #unblo .game-canvas { display: block; width: 100%; aspect-ratio: 16 / 10; touch-action: none; }
+  #unblo .game-embed { display: block; width: 100%; min-height: min(70vh, 640px); border: 0; background: #050c0a; }
+  #unblo .game-embed[hidden] { display: none; }
   #unblo .game-status { min-height: 22px; margin: 9px 0 0 !important; color: var(--cyan) !important; font: 11px var(--mono); text-align: center; }
   #unblo .game-help { margin-top: 10px !important; text-align: center; }
   #unblo .game-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px; }
@@ -130,6 +132,7 @@
           <div class="game-stage">
             <canvas class="game-canvas" width="640" height="400" aria-label="Game playing area"></canvas>
             <div class="game-tiles" hidden></div>
+            <iframe class="game-embed" title="Embedded game" allow="autoplay; fullscreen; gamepad" hidden></iframe>
           </div>
           <p class="game-status" role="status" aria-live="polite"></p>
           <p class="game-help"></p>
@@ -183,22 +186,22 @@
           <article class="card" data-category="racing" data-name="taxi dash driving racing">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🚕</span><span class="tag">Racing</span></div>
             <h3>Taxi Dash</h3><p>Race through the streets and get passengers there fast.</p>
-            <a class="play" href="https://www.crazygames.com/game/taxi-dash" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+            <a class="play" href="#unblo-player" data-embed-url="https://www.crazygames.com/embed/taxi-dash">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
           <article class="card" data-category="arcade" data-name="subway surfers runner endless">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🚆</span><span class="tag">Arcade</span></div>
             <h3>Subway Surfers</h3><p>Dodge trains, grab coins, and keep the run going.</p>
-            <a class="play" href="https://poki.com/en/g/subway-surfers" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+            <a class="play" href="#unblo-player" data-embed-url="https://www.crazygames.com/embed/subway-surfers">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
           <article class="card" data-category="racing" data-name="moto x3m motorcycle stunt racing">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🏍️</span><span class="tag">Racing</span></div>
             <h3>Moto X3M</h3><p>Hit the ramps, dodge traps, and stick every landing.</p>
-            <a class="play" href="https://poki.com/en/g/moto-x3m" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+            <a class="play" href="#unblo-player" data-embed-url="https://www.crazygames.com/embed/moto-x3m">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
           <article class="card" data-category="racing" data-name="drift boss car drifting driving">
             <div class="card-top"><span class="game-icon" aria-hidden="true">🏎️</span><span class="tag">Racing</span></div>
             <h3>Drift Boss</h3><p>One button, tight corners, and a high-score chase.</p>
-            <a class="play" href="https://poki.com/en/g/drift-boss" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>
+            <a class="play" href="#unblo-player" data-embed-url="https://www.crazygames.com/embed/drift-boss">PLAY GAME <span aria-hidden="true">→</span></a>
           </article>
           <div class="empty" role="status">No games match that search. Try another title or category.</div>
         </div>
@@ -306,7 +309,8 @@
     article.className = "card";
     article.dataset.category = category;
     article.dataset.name = name.toLowerCase();
-    article.innerHTML = `<div class="card-top"><span class="game-icon" aria-hidden="true">${icon}</span><span class="tag">${category}</span></div><h3>${name}</h3><p>Open ${name} in a new tab and start playing.</p><a class="play" href="https://www.crazygames.com/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">PLAY GAME <span aria-hidden="true">↗</span></a>`;
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    article.innerHTML = `<div class="card-top"><span class="game-icon" aria-hidden="true">${icon}</span><span class="tag">${category}</span></div><h3>${name}</h3><p>Play ${name} here in the arcade.</p><a class="play" href="#unblo-player" data-embed-url="https://www.crazygames.com/embed/${slug}">PLAY GAME <span aria-hidden="true">→</span></a>`;
     grid.insertBefore(article, empty);
   });
   const cards = [...root.querySelectorAll(".card")];
@@ -316,6 +320,7 @@
   const canvas = root.querySelector(".game-canvas");
   const ctx = canvas.getContext("2d");
   const tiles = root.querySelector(".game-tiles");
+  const gameEmbed = root.querySelector(".game-embed");
   const status = root.querySelector(".game-status");
   const title = root.querySelector(".player-title");
   const description = root.querySelector(".player-description");
@@ -325,6 +330,7 @@
   let state;
   let timer;
   let animation;
+  let embeddedUrl = "";
   const descriptions = {
     snake: ["Snake", "Collect dots and keep your growing tail out of trouble.", "Arrow keys or WASD to steer. Press restart to play again."],
     dodger: ["Star Dodger", "Avoid the falling debris and survive as long as you can.", "Use ← / → or A / D to move. On touch screens, tap the left or right side."],
@@ -354,6 +360,9 @@
   function begin(id) {
     stopGame();
     canvas.onclick = null;
+    embeddedUrl = "";
+    gameEmbed.hidden = true;
+    gameEmbed.removeAttribute("src");
     tiles.style.gridTemplateColumns = "";
     game = id;
     [title.textContent, description.textContent, help.textContent] = descriptions[id];
@@ -373,6 +382,25 @@
     else if (id === "sequence") startSequence();
     else if (id === "geometry") startGeometryDash();
   }
+  function beginEmbedded(name, url) {
+    stopGame();
+    canvas.onclick = null;
+    game = "";
+    state = null;
+    embeddedUrl = url;
+    title.textContent = name;
+    description.textContent = "This game is embedded here so you can play without leaving the site.";
+    help.textContent = "Use the game controls inside the player. Press restart to reload it.";
+    canvas.hidden = true;
+    tiles.hidden = true;
+    tiles.replaceChildren();
+    gameEmbed.title = `${name} game`;
+    gameEmbed.hidden = false;
+    gameEmbed.src = url;
+    setStatus("LOADING GAME...");
+    player.hidden = false;
+    player.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function finishGame(message) {
     stopGame();
     setStatus(message);
@@ -381,17 +409,28 @@
     stopGame();
     player.hidden = true;
     tiles.replaceChildren();
+    gameEmbed.hidden = true;
+    gameEmbed.removeAttribute("src");
+    embeddedUrl = "";
     canvas.hidden = false;
     game = "";
   });
   root.querySelector(".restart").addEventListener("click", () => {
     if (game) begin(game);
+    else if (embeddedUrl) beginEmbedded(title.textContent, embeddedUrl);
   });
-  root.querySelectorAll(".play").forEach((link) => link.addEventListener("click", (event) => {
-    if (!link.dataset.game) return;
+  root.addEventListener("click", (event) => {
+    const link = event.target.closest(".play");
+    if (!link || !root.contains(link)) return;
     event.preventDefault();
-    begin(link.dataset.game);
-  }));
+    if (link.dataset.game) {
+      begin(link.dataset.game);
+      return;
+    }
+    if (link.dataset.embedUrl) {
+      beginEmbedded(link.closest(".card").querySelector("h3").textContent, link.dataset.embedUrl);
+    }
+  });
   function startSnake() {
     state = { snake: [{ x: 8, y: 8 }], dir: { x: 1, y: 0 }, next: { x: 1, y: 0 }, food: { x: 4, y: 7 }, score: 0, over: false };
     const placeFood = () => { state.food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 12) }; };
