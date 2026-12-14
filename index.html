@@ -1,3 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110f">
+  <title>Unblo Arcade</title>
 <style>
   #unblo {
     --bg: #07110f;
@@ -92,6 +99,8 @@
   @media (max-width: 760px) { #unblo { padding: 14px; } #unblo .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #unblo .hero { margin-top: 15px; } }
   @media (max-width: 500px) { #unblo .grid { grid-template-columns: 1fr; } #unblo .section-head { align-items: flex-start; flex-direction: column; } #unblo .search-wrap { max-width: none; margin-left: 0; } #unblo footer { flex-direction: column; } }
 </style>
+</head>
+<body>
 <div id="unblo">
   <div class="shell">
     <header class="topbar">
@@ -800,3 +809,5 @@
   }, { passive: true });
 })();
 </script>
+</body>
+</html>
