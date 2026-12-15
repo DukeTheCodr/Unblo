@@ -230,6 +230,7 @@
 (() => {
   const root = document.getElementById("unblo");
   if (!root) return;
+  const homeTitle = document.title;
   const catalog = [
     ["Adam and Eve","puzzle"],["Agar.io","arcade"],["Among Us","action"],["Apple Shooter","skill"],
     ["Basket Random","sports"],["Basketball Stars","sports"],["Battle Dudes","action"],["Bloons TD 5","strategy"],
@@ -330,9 +331,7 @@
   });
   const cards = [...root.querySelectorAll(".card")];
   root.querySelectorAll(".play").forEach((link) => {
-    const name = link.closest(".card").querySelector("h3").textContent;
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    link.href = `?game=${encodeURIComponent(link.dataset.game || slug)}`;
+    link.href = "#unblo-player";
   });
   const buttons = [...root.querySelectorAll(".filter")];
   const search = root.querySelector(".search");
@@ -426,12 +425,32 @@
     player.hidden = false;
     player.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  root.addEventListener("click", (event) => {
+    const link = event.target.closest(".play");
+    if (!link || !root.contains(link)) return;
+    event.preventDefault();
+    const name = link.closest(".card").querySelector("h3").textContent;
+    root.classList.add("game-page");
+    document.title = `${name} | Unblo Arcade`;
+    if (link.dataset.game) begin(link.dataset.game);
+    else if (link.dataset.embedUrl) beginEmbedded(name, link.dataset.embedUrl);
+  });
   function finishGame(message) {
     stopGame();
     setStatus(message);
   }
   root.querySelector(".close-player").addEventListener("click", () => {
-    window.location.href = window.location.pathname;
+    stopGame();
+    player.hidden = true;
+    tiles.replaceChildren();
+    gameEmbed.hidden = true;
+    gameEmbed.removeAttribute("src");
+    gameOpen.hidden = true;
+    embeddedUrl = "";
+    canvas.hidden = false;
+    game = "";
+    root.classList.remove("game-page");
+    document.title = homeTitle;
   });
   root.querySelector(".restart").addEventListener("click", () => {
     if (game) begin(game);
@@ -804,23 +823,6 @@
     if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) state.move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
     state.touch = null;
   }, { passive: true });
-  const requestedGame = new URLSearchParams(window.location.search).get("game");
-  if (requestedGame) {
-    const selectedLink = [...root.querySelectorAll(".play")].find((link) => {
-      const card = link.closest(".card");
-      const name = card.querySelector("h3").textContent;
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      return (link.dataset.game || slug) === requestedGame;
-    });
-    if (selectedLink) {
-      root.classList.add("game-page");
-      const card = selectedLink.closest(".card");
-      const name = card.querySelector("h3").textContent;
-      document.title = `${name} | Unblo Arcade`;
-      if (selectedLink.dataset.game) begin(selectedLink.dataset.game);
-      else beginEmbedded(name, selectedLink.dataset.embedUrl);
-    }
-  }
 })();
 </script>
 </body>
