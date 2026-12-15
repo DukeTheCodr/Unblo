@@ -324,16 +324,20 @@
   });
   const cards = [...root.querySelectorAll(".card")];
   root.querySelectorAll(".play").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      if (link.dataset.game) {
-        begin(link.dataset.game);
-        return;
-      }
-      if (link.dataset.embedUrl) {
-        beginEmbedded(link.closest(".card").querySelector("h3").textContent, link.dataset.embedUrl);
-      }
-    });
+    link.target = "_self";
+  });
+  root.addEventListener("click", (event) => {
+    const link = event.target.closest(".play");
+    if (!link || !root.contains(link)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (link.dataset.game) {
+      begin(link.dataset.game);
+      return;
+    }
+    if (link.dataset.embedUrl) {
+      beginEmbedded(link.closest(".card").querySelector("h3").textContent, link.dataset.embedUrl);
+    }
   });
   const buttons = [...root.querySelectorAll(".filter")];
   const search = root.querySelector(".search");
