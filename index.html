@@ -83,6 +83,8 @@
   #unblo .player p { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
   #unblo .player-actions { display: flex; gap: 8px; }
   #unblo .game-button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); color: var(--green); background: var(--panel-raised); cursor: pointer; font: 700 10px var(--mono); }
+  #unblo .game-open { display: inline-flex; min-height: 36px; align-items: center; padding: 0 12px; border: 1px solid var(--cyan); color: var(--cyan); font: 700 10px var(--mono); text-decoration: none; }
+  #unblo .game-open:hover { background: rgba(112,255,241,.08); }
   #unblo .game-button:hover { border-color: var(--green); }
   #unblo .game-stage { position: relative; max-width: 720px; margin: 0 auto; border: 1px solid var(--line); background: #050c0a; }
   #unblo .game-canvas { display: block; width: 100%; aspect-ratio: 16 / 10; touch-action: none; }
@@ -140,7 +142,7 @@
         <section id="unblo-player" class="player" aria-label="Game player" hidden>
           <div class="player-head">
             <div><p class="eyebrow">// NOW PLAYING</p><h2 class="player-title"></h2><p class="player-description"></p></div>
-            <div class="player-actions"><button class="game-button restart" type="button">RESTART</button><button class="game-button close-player" type="button">BACK</button></div>
+            <div class="player-actions"><a class="game-open" href="#" target="_blank" rel="noopener" hidden>OPEN IN NEW TAB ↗</a><button class="game-button restart" type="button">RESTART</button><button class="game-button close-player" type="button">BACK</button></div>
           </div>
           <div class="game-stage">
             <canvas class="game-canvas" width="640" height="400" aria-label="Game playing area"></canvas>
@@ -339,6 +341,7 @@
   const ctx = canvas.getContext("2d");
   const tiles = root.querySelector(".game-tiles");
   const gameEmbed = root.querySelector(".game-embed");
+  const gameOpen = root.querySelector(".game-open");
   const status = root.querySelector(".game-status");
   const title = root.querySelector(".player-title");
   const description = root.querySelector(".player-description");
@@ -379,8 +382,10 @@
     stopGame();
     canvas.onclick = null;
     embeddedUrl = "";
+    gameOpen.hidden = true;
     gameEmbed.hidden = true;
     gameEmbed.removeAttribute("src");
+    gameOpen.hidden = true;
     tiles.style.gridTemplateColumns = "";
     game = id;
     [title.textContent, description.textContent, help.textContent] = descriptions[id];
@@ -406,9 +411,11 @@
     game = "";
     state = null;
     embeddedUrl = url;
+    gameOpen.href = url.replace("/embed/", "/game/");
+    gameOpen.hidden = false;
     title.textContent = name;
-    description.textContent = "This game is embedded here so you can play without leaving the site.";
-    help.textContent = "Use the game controls inside the player. Press restart to reload it.";
+    description.textContent = "This game is embedded here. If it does not load, open it in a new tab.";
+    help.textContent = "Use the game controls inside the player, or choose OPEN IN NEW TAB above.";
     canvas.hidden = true;
     tiles.hidden = true;
     tiles.replaceChildren();
