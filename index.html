@@ -332,6 +332,15 @@
   const cards = [...root.querySelectorAll(".card")];
   root.querySelectorAll(".play").forEach((link) => {
     link.href = "#unblo-player";
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const card = link.closest(".card");
+      const name = card.querySelector("h3").textContent;
+      root.classList.add("game-page");
+      document.title = `${name} | Unblo Arcade`;
+      if (link.dataset.game) begin(link.dataset.game);
+      else if (link.dataset.embedUrl) beginEmbedded(name, link.dataset.embedUrl);
+    });
   });
   const buttons = [...root.querySelectorAll(".filter")];
   const search = root.querySelector(".search");
@@ -425,16 +434,6 @@
     player.hidden = false;
     player.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  root.addEventListener("click", (event) => {
-    const link = event.target.closest(".play");
-    if (!link || !root.contains(link)) return;
-    event.preventDefault();
-    const name = link.closest(".card").querySelector("h3").textContent;
-    root.classList.add("game-page");
-    document.title = `${name} | Unblo Arcade`;
-    if (link.dataset.game) begin(link.dataset.game);
-    else if (link.dataset.embedUrl) beginEmbedded(name, link.dataset.embedUrl);
-  });
   function finishGame(message) {
     stopGame();
     setStatus(message);
